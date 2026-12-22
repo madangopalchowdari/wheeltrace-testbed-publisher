@@ -44,7 +44,7 @@ def inventory(folder: Path, output: str) -> list[dict[str, object]]:
     subprocess.run(
         [WHEELTRACE, "inventory", "--config", "wheeltrace.toml", "--dist", folder,
          "--output", output, "--quiet"], check=True)  # fmt: skip
-    return json.loads(Path(output).read_text())["build"]["files"]
+    return json.loads(Path(output).read_text("utf-8"))["build"]["files"]
 
 
 def seen(at_s: int, files: list[dict[str, object]]) -> dict[str, object]:
@@ -70,7 +70,7 @@ def registry(name: str, *observations: dict[str, object]) -> None:
             "observations": list(observations),
         },
     }  # fmt: skip
-    Path(f"registry-{name}.json").write_text(json.dumps(document))
+    Path(f"registry-{name}.json").write_text(json.dumps(document), encoding="utf-8")
 
 
 def main() -> None:
@@ -79,7 +79,8 @@ def main() -> None:
     quoted = "".join(f'  "{name}",\n' for name in names)
     Path("wheeltrace.toml").write_text(
         f'schema = 1\nproject = "{NAME}"\nversion = "{VERSION}"\ndeadline_s = 300\n'
-        f"expected = [\n{quoted}]\n\n[policy]\nverify_content = true\n"
+        f"expected = [\n{quoted}]\n\n[policy]\nverify_content = true\n",
+        encoding="utf-8",
     )
     build()
     files = inventory(DIST, "build.json")
