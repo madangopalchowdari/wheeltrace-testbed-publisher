@@ -1,0 +1,8 @@
+dist*/
+build/
+*.egg-info/
+__pycache__/
+results/
+/build*.json
+/registry-*.json
+/wheeltrace.toml

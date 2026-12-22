@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wheeltrace-testbed-publisher"
+version = "1.0"
+description = "Test package for WheelTrace. It is never published."
+requires-python = ">=3.12"
+license = "MIT"
+classifiers = ["Private :: Do Not Upload"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["wheeltrace_testbed_publisher"]
+ext-modules = [
+  { name = "wheeltrace_testbed_publisher._sum", sources = ["src/wheeltrace_testbed_publisher/_sum.c"] },
+]

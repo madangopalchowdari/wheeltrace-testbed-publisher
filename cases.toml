@@ -1,0 +1,73 @@
+title = "Publisher: a real C extension, built here"
+
+[[case]]
+name = "Complete upload"
+why = "Every built file is listed with the right digest"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-complete.json"]
+exit = 0
+checks = { publisher = "listed", availability = "listed", content = "verified" }
+findings = []
+
+[[case]]
+name = "Upload stopped"
+why = "One of four files is listed when the deadline passes"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-partial-late.json"]
+exit = 1
+checks = { publisher = "unseen", availability = "absent", content = "verified" }
+findings = ["UNSEEN_AT_DEADLINE"]
+
+[[case]]
+name = "Upload still running"
+why = "The same files before the deadline prove nothing yet"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-partial-early.json"]
+exit = 2
+checks = { publisher = "pending", availability = "pending", content = "verified" }
+findings = ["PENDING"]
+
+[[case]]
+name = "Partial, then complete"
+why = "A failed lookup in between does not spoil the final answer"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-recovered.json"]
+exit = 0
+checks = { publisher = "listed", availability = "listed", content = "verified" }
+findings = ["OBSERVATION_FAILED"]
+
+[[case]]
+name = "PyPI unreachable"
+why = "Failed lookups never count as missing files"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-unreachable.json"]
+exit = 2
+checks = { publisher = "unknown", availability = "unknown", content = "unknown" }
+findings = ["OBSERVATION_FAILED", "REGISTRY_UNUSABLE"]
+
+[[case]]
+name = "Yanked file"
+why = "A listed but yanked file is a gap"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-yanked.json"]
+exit = 1
+checks = { publisher = "listed", availability = "yanked", content = "verified" }
+findings = ["YANKED"]
+
+[[case]]
+name = "Different content"
+why = "The listed digest is not the digest of the file that was built"
+check = ["--config", "wheeltrace.toml", "--build", "build.json", "--registry", "registry-replaced.json"]
+exit = 1
+checks = { publisher = "listed", availability = "listed", content = "mismatch" }
+findings = ["CONTENT_MISMATCH"]
+
+[[case]]
+name = "Build job skipped"
+why = "A file that was never built is a build gap, not a slow upload"
+check = ["--config", "wheeltrace.toml", "--build", "build-short.json", "--registry", "registry-without-one.json"]
+exit = 1
+checks = { publisher = "build_gap", availability = "deferred", content = "verified" }
+findings = ["BUILD_GAP"]
+
+[[case]]
+name = "No build evidence"
+why = "Without an inventory the publisher check cannot pass"
+check = ["--config", "wheeltrace.toml", "--registry", "registry-complete.json"]
+exit = 2
+checks = { publisher = "unknown", availability = "listed", content = "unknown" }
+findings = ["BUILD_MISSING", "CONTENT_UNVERIFIED"]
