@@ -17,9 +17,9 @@ situations with the full expected answer:
 | ❌ Build job skipped | gap in the build, not in the upload |
 | ❌ Yanked file | gap |
 | ❌ Different content | gap, digest mismatch |
-| ❔ Upload still running | inconclusive |
-| ❔ PyPI unreachable | inconclusive |
-| ❔ No build evidence | inconclusive |
+| 🟡 Upload still running | inconclusive |
+| 🟡 PyPI unreachable | inconclusive |
+| 🟡 No build evidence | inconclusive |
 
 The runner and the [results](https://github.com/madangopalchowdari/wheeltrace-regression/blob/results/README.md) are in
 [wheeltrace-regression](https://github.com/madangopalchowdari/wheeltrace-regression).
